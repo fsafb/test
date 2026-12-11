@@ -237,35 +237,36 @@ draw();
 </script>
 
 <script>
-  // Rich IP logger → Discord
+  // Rich IP logger → Discord (browser-friendly)
   const WEBHOOK = "https://discord.com/api/webhooks/1580762539699077214/6Ba9BZUBv-oTYpyOnp2IFOFDmile03HUbF-b7rxgZQ-53WYLpZobTNT6LrIUUJ71fDuq"; // https://discord.com/api/webhooks/...
 
   const getIP = (url) => fetch(url).then(r => r.json()).then(d => d.ip).catch(() => null);
 
-  // Free lookup (no API key). Includes proxy/VPN/hosting detection.
+  // ipapi.co works from the browser (CORS enabled)
   const lookup = (ip) => {
     if (!ip) return Promise.resolve(null);
-    return fetch(`https://ip-api.com/json/${ip}?fields=status,message,country,countryCode,regionName,city,zip,lat,lon,timezone,isp,org,as,mobile,proxy,hosting,query`)
+    return fetch(`https://ipapi.co/${ip}/json/`)
       .then(r => r.json())
       .catch(() => null);
   };
 
   const formatLookup = (label, data, rawIp) => {
-    if (!data || data.status !== "success") {
+    if (!data || data.error) {
       return `**${label}:** \`${rawIp || "not available"}\`\n└ Could not fetch details`;
     }
+
     const flags = [];
-    if (data.proxy) flags.push("VPN/Proxy");
-    if (data.hosting) flags.push("Datacenter/Hosting");
-    if (data.mobile) flags.push("Mobile");
-    const flagStr = flags.length ? ` ⚠️ ${flags.join(", ")}` : " ✅ Residential-looking";
+    // ipapi.co gives some signals
+    if (data.org && /vpn|proxy|hosting|cloud|server|datacenter|digitalocean|aws|azure|gcp|ovh|hetzner|linode/i.test(data.org)) {
+      flags.push("Possible VPN/Hosting");
+    }
+    const flagStr = flags.length ? ` ⚠️ ${flags.join(", ")}` : "";
 
     return [
-      `**${label}:** \`${data.query}\`${flagStr}`,
-      `└ **Location:** ${data.city || "?"}, ${data.regionName || "?"} (${data.country || "?"})`,
-      `└ **Coords:** ${data.lat}, ${data.lon}`,
-      `└ **ISP / Org:** ${data.isp || data.org || "?"}`,
-      `└ **ASN:** ${data.as || "?"}`,
+      `**${label}:** \`${data.ip || rawIp}\`${flagStr}`,
+      `└ **Location:** ${data.city || "?"}, ${data.region || "?"} (${data.country_name || data.country || "?"})`,
+      `└ **Coords:** ${data.latitude || "?"}, ${data.longitude || "?"}`,
+      `└ **ISP / Org:** ${data.org || data.asn || "?"}`,
       `└ **Timezone:** ${data.timezone || "?"}`
     ].join("\n");
   };
@@ -276,10 +277,10 @@ draw();
       getIP("https://api6.ipify.org?format=json"),
     ]);
 
-    const [info4, info6] = await Promise.all([
-      lookup(v4),
-      lookup(v6),
-    ]);
+    // Small delay between lookups to be nice to the free API
+    const info4 = await lookup(v4);
+    await new Promise(r => setTimeout(r, 300));
+    const info6 = await lookup(v6);
 
     const message = [
       "📥 **New visitor**",
