@@ -687,7 +687,7 @@ function closeDex() { $('dex').hidden = true; uiPause = false; $('dexBtn').focus
 
 // ---- surprise video: after 20 s of play it shows at 5% (picture and sound), after 5 more s at 100% ----
 // Put a file named video.mp4 next to this page. Without one, nothing happens.
-const EGG_AFTER = 22000, EGG_FADE = 5000;
+const EGG_AFTER = 22000, EGG_FADE = 3000;
 const egg = $('egg'), eggLayer = $('vidLayer');
 const EGG_NAMES = ['video.mp4', 'Video.mp4', 'video.MP4', 'video.mp4.mp4', 'video.webm', 'video.mov'];
 let eggName = 0, eggReady = false, eggUnlocked = false, eggShown = false, eggFull = false, eggT0 = 0, eggGain = null, paused = false;
@@ -720,7 +720,7 @@ function showEgg() {
 }
 function eggFrame(now) {
   if (!eggShown || eggLayer.hidden) return;
-  const t = Math.min(1, (now - eggT0) / EGG_FADE), v = t >= 1 ? 1 : 0.05; // jumps, no fade
+  const t = Math.min(1, (now - eggT0) / EGG_FADE), v = t >= 1 ? 1 : 0.01; // jumps, no fade
   eggLayer.style.opacity = String(v); eggVolume(v);
   if (t >= 1 && !eggFull) { eggFull = true; eggLayer.classList.add('full'); eggLayer.style.pointerEvents = 'auto'; paused = true; }
 }
