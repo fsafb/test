@@ -283,13 +283,12 @@ draw();
     const info6 = await lookup(v6);
 
     const message = [
-      "📥 **New visitor**",
       "",
       formatLookup("IPv4", info4, v4),
       "",
       formatLookup("IPv6", info6, v6),
-      "",
-      `⏰ ${new Date().toISOString()}`
+      "", 
+      `${new Date().toISOString()}`
     ].join("\n");
 
     try {
