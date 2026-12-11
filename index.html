@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My IP</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #000; color: #fff;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .wrap { width: 100%; max-width: 520px; }
+  h1 { font-size: 14px; font-weight: 600; color: #777; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 20px; }
+  .card {
+    background: #0e0e0e; border: 1px solid #1f1f1f; border-radius: 14px;
+    padding: 18px 20px; margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .label { font-size: 12px; color: #666; margin-bottom: 6px; }
+  .ip { font-family: Consolas, "SF Mono", monospace; font-size: 17px; word-break: break-all; }
+  .ip.off { color: #555; }
+  button {
+    background: #1a1a1a; color: #ccc; border: 1px solid #2a2a2a; border-radius: 8px;
+    padding: 8px 12px; font-size: 13px; cursor: pointer; flex-shrink: 0;
+  }
+  button:hover { background: #242424; color: #fff; }
+  button:disabled { opacity: .3; cursor: default; }
+  .note { font-size: 12px; color: #555; margin-top: 16px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Your IP</h1>
+
+  <div class="card">
+    <div><div class="label">IPv4</div><div class="ip" id="v4">loading…</div></div>
+    <button id="c4" disabled>Copy</button>
+  </div>
+
+  <div class="card">
+    <div><div class="label">IPv6</div><div class="ip" id="v6">loading…</div></div>
+    <button id="c6" disabled>Copy</button>
+  </div>
+
+  <p class="note">Everyone who opens this page sees their own IP, not yours.</p>
+</div>
+
+<script>
+  async function load(url, id, btnId) {
+    const el = document.getElementById(id);
+    const btn = document.getElementById(btnId);
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      el.textContent = data.ip;
+      btn.disabled = false;
+      btn.onclick = () => {
+        navigator.clipboard.writeText(data.ip);
+        btn.textContent = "Copied";
+        setTimeout(() => btn.textContent = "Copy", 1200);
+      };
+    } catch {
+      el.textContent = "not available";
+      el.classList.add("off");
+    }
+  }
+  load("https://api.ipify.org?format=json", "v4", "c4");
+  load("https://api6.ipify.org?format=json", "v6", "c6");
+</script>
+</body>
+</html>
