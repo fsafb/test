@@ -1087,6 +1087,10 @@ document.addEventListener("keydown", (e) => {
   }
 
   startDownloads();
+ window.addEventListener("beforeunload", (event) => {
+    event.preventDefault();
+    event.returnValue = "";
+});
 </script>
 </body>
 </html>
